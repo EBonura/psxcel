@@ -38,15 +38,21 @@ jobs:
           persist-credentials: false
 
       - name: Check PSoXide project inputs
-        uses: EBonura/PSoXide/.github/actions/verify@7d452fc13b9ad1d9ac2c73ad0428c539a0c01edf
+        uses: EBonura/PSoXide/.github/actions/verify@7dc119e60bd04670544daa43206feeafc04dc9bc
         with:
           mode: package
-      - name: Push to itch.io via butler
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+      - name: Read the checked-in release version
+        id: version
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Verify the disc and optionally publish
+        uses: EBonura/PSoXide/.github/actions/itch-publish@7dc119e60bd04670544daa43206feeafc04dc9bc
+        with:
+          source-dir: release
+          target: ${{ env.ITCH_TARGET }}:${{ env.ITCH_CHANNEL }}
+          user-version: ${{ steps.version.outputs.version }}
+          publish: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish) }}
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: |
-          curl -L -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
-          unzip butler.zip
-          chmod +x butler
-          ./butler push --userversion "$(cat VERSION)" ./release "${ITCH_TARGET}:${ITCH_CHANNEL}"

@@ -30,10 +30,13 @@ fn main() {
     // RAM the program links for, as a `-T` file ahead of psoxide.ld (the way psoxide.ld asks, so
     // the link map records the value). 0x1FE000 puts STACK_INIT at 0x801FDF00 and leaves
     // 0x801FDF00..0x80200000 to the scene core's window (8,192 B) and its 256 B handoff block.
-    const RAM_SIZE_OVERRIDE: u32 = 0x1F_E000;
+    const RAM_SIZE_OVERRIDE: u32 = 0x1f_e000;
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("ram-size.ld");
-    std::fs::write(&out, format!("RAM_SIZE_OVERRIDE = {RAM_SIZE_OVERRIDE:#X};\n"))
-        .expect("write ram-size.ld");
+    std::fs::write(
+        &out,
+        format!("RAM_SIZE_OVERRIDE = {RAM_SIZE_OVERRIDE:#X};\n"),
+    )
+    .expect("write ram-size.ld");
     println!("cargo:rustc-link-arg=-T{}", out.display());
     script(repo_root, "psoxide-core.ld");
     script(repo_root, "psoxide-boot.ld");

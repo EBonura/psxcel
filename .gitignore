@@ -13,3 +13,6 @@ psoxide-pin/target/
 /tools/*
 /third_party/
 /build
+
+# Source-controlled style runner.
+!/tools/style-fmt.sh

@@ -380,7 +380,11 @@ impl Editor {
         let word = |at: usize| {
             let mut w = 0u32;
             for i in 0..4 {
-                let b = if at + i < self.edit_len { self.edit_buf[at + i] } else { 0 };
+                let b = if at + i < self.edit_len {
+                    self.edit_buf[at + i]
+                } else {
+                    0
+                };
                 w |= u32::from(b) << (8 * i);
             }
             w
@@ -408,7 +412,9 @@ impl Editor {
         unsafe {
             block.add(14).write_volatile(0);
             block.add(0).write_volatile(1);
-            block.add(1).write_volatile(block.add(1).read_volatile().wrapping_add(1));
+            block
+                .add(1)
+                .write_volatile(block.add(1).read_volatile().wrapping_add(1));
             block.add(2).write_volatile(self.frame);
             block.add(3).write_volatile(mode);
             block.add(4).write_volatile(self.menu_sel as u32);
